@@ -1,6 +1,11 @@
+
 name: Build TikTok Offline Pro APK
 
-on: [push, workflow_dispatch]
+'on':
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
   build:
@@ -10,8 +15,8 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -19,7 +24,12 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Build APK
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Android APK
         run: gradle assembleDebug
 
       - name: Upload APK
@@ -27,3 +37,4 @@ jobs:
         with:
           name: TikTok-Offline-Pro
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
